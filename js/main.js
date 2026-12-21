@@ -200,4 +200,33 @@
 
     hero.addEventListener('pointerleave', function () { set(0, 0); });
   })();
+  /* ---------------- 8. 首屏数据滚动计数 ---------------- */
+  (function () {
+    var nums = $$('.hero-meta strong');
+    if (!nums.length || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+
+    nums.forEach(function (el) {
+      var raw = el.textContent.trim();
+      var m = /^(\d+)([\s\S]*)$/.exec(raw);
+      if (!m) return;
+      var target = parseInt(m[1], 10);
+      var suffix = m[2] || '';
+      var start = null;
+      var dur = 900;
+      el.textContent = '0' + suffix;
+
+      function step(ts) {
+        if (start === null) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = String(Math.round(target * eased)) + suffix;
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = raw;
+        }
+      }
+      requestAnimationFrame(step);
+    });
+  })();
 })();
